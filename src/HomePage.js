@@ -210,6 +210,19 @@ const HomePage = () => {
     };
   };
 
+  const exportData = async () => {
+    const u = auth.currentUser;
+    const w = await getDocs(query(collection(db, 'workouts'), where('uid', '==', u.uid)));
+    const m = await getDocs(collection(db, 'profiles', u.uid, 'metrics'));
+    const p = await getDoc(doc(db, 'profiles', u.uid));
+    const data = { profile: p.data(), metrics: m.docs.map(d => d.data()), workouts: w.docs.map(d => ({ id: d.id, ...d.data() })) };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    a.download = 'workouts.json';
+    a.click();
+  };
+
+  
   const chartOptions = {
     animation: false,
   };
@@ -217,6 +230,7 @@ const HomePage = () => {
   return (
     <div>
       <h1>Welcome back, {profile.firstName || 'User'}!</h1>
+        <Button onClick={exportData} style={{ marginBottom: '10px' }}>Export my data</Button>
       <br></br><h2>Today is likely to be a "{nextSplitDay}" day</h2>
               <Button onClick={() => setConfirmModal(true)} style={{ marginBottom: '20px', marginRight: '10px' }}>Confirm</Button>
               <Button onClick={handleDenyRecommendation} style={{ marginBottom: '20px' }}>Deny</Button>
